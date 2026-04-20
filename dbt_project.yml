@@ -1,0 +1,70 @@
+# =============================================================================
+# dbt_project.yml — Resibuilt RCZ Pipeline
+# Project: resibuilt_rcz
+# Purpose: Config-driven, single-loop DBT framework that auto-processes all
+#          tables from the Resibuilt Snowflake share through RZ → RCZ.
+# =============================================================================
+
+name: 'resibuilt_rcz'
+version: '1.0.0'
+config-version: 2
+
+profile: 'resibuilt_rcz'
+
+# ---------------------------------------------------------------------------
+# File Paths
+# ---------------------------------------------------------------------------
+model-paths:  ["models"]
+macro-paths:  ["macros"]
+seed-paths:   ["seeds"]
+
+target-path:    "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# ---------------------------------------------------------------------------
+# Project Variables
+# All pipeline behaviour is driven from these vars — no hard-coding in models.
+# ---------------------------------------------------------------------------
+vars:
+  rz_source_database: "RZ"
+  rcz_target_database: "RCZ"
+  metadata_database: "IH_METADATA"
+  metadata_schema: "PIPELINE_METADATA"
+  run_mode: "ALL"
+  schema_name: ""
+  table_name: ""
+  batch_id: ""
+  tables_payload: "[]"
+  max_retry_count: 3
+
+# ---------------------------------------------------------------------------
+# Model Configuration
+# ---------------------------------------------------------------------------
+models:
+  resibuilt_rcz:
+    +materialized: incremental
+    +on_schema_change: sync_all_columns
+    +tags: ["resibuilt", "rcz"]
+    dynamic_incremental_loader:
+      +alias: dynamic_incremental_loader
+      +tags: ["resibuilt", "rcz", "metadata_driven"]
+
+# ---------------------------------------------------------------------------
+# Seed Configuration
+# Seeds are the source-of-truth for COLUMN_MAPPING. `dbt seed` lands the CSV
+# into COLUMN_MAPPING_SEED; run `dbt run-operation promote_column_mapping_seed`
+# to MERGE it into the authoritative COLUMN_MAPPING table.
+# ---------------------------------------------------------------------------
+seeds:
+  resibuilt_rcz:
+    +quote_columns: false
+    +tags: ["resibuilt", "metadata_driven"]
+    column_mapping:
+      +database: "{{ var('metadata_database', 'IH_METADATA') }}"
+      +schema:   "{{ var('metadata_schema',   'PIPELINE_METADATA') }}"
+      +alias: COLUMN_MAPPING_SEED
+      +post-hook: "{{ promote_column_mapping_seed() }}"
+
+

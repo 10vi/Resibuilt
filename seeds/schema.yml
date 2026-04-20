@@ -1,0 +1,37 @@
+version: 2
+
+seeds:
+  - name: column_mapping
+    description: >
+      Source-of-truth for RZ -> RCZ column projections. Changes here land in
+      IH_METADATA.PIPELINE_METADATA.COLUMN_MAPPING via `dbt seed` and should be
+      reviewed in pull requests just like code. Leave source_column empty to
+      insert a literal/default-only column. Use transformation_expression for
+      casts, derivations, or when source/target names and types both differ.
+    config:
+      database: "{{ var('metadata_database', 'IH_METADATA') }}"
+      schema: "{{ var('metadata_schema', 'PIPELINE_METADATA') }}"
+      alias: COLUMN_MAPPING_SEED
+      quote_columns: false
+      column_types:
+        source_schema:             VARCHAR(255)
+        source_table:              VARCHAR(255)
+        source_column:             VARCHAR(255)
+        target_column:             VARCHAR(255)
+        target_data_type:          VARCHAR(255)
+        transformation_expression: VARCHAR(10000)
+        default_value:             VARCHAR(1000)
+        ordinal:                   NUMBER(10,0)
+        description:               VARCHAR(2000)
+        is_active:                 BOOLEAN
+    columns:
+      - name: source_schema
+        tests: [not_null]
+      - name: source_table
+        tests: [not_null]
+      - name: target_column
+        tests: [not_null]
+      - name: ordinal
+        tests: [not_null]
+      - name: is_active
+        tests: [not_null]

@@ -1,0 +1,5 @@
+source_schema,source_table,source_column,target_column,target_data_type,transformation_expression,default_value,ordinal,description,is_active
+SALES,ORDERS,R_DT,R_DATE,DATE,TO_DATE(src."R_DT"),,10,Rename raw R_DT to canonical R_DATE,TRUE
+SALES,ORDERS,CUST_ID,CUSTOMER_ID,NUMBER(38,0),,,20,Normalize customer id column name,TRUE
+SALES,ORDERS,,TENANT_ID,VARCHAR(50),,DEFAULT_TENANT,30,Literal default applied for multi-tenant lineage,TRUE
+SALES,ORDERS,AMT,ORDER_AMOUNT,NUMBER(18,2),CAST(src."AMT" AS NUMBER(18,2)),,40,Re-type raw string amount to numeric,TRUE

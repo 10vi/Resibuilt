@@ -1,0 +1,38 @@
+# profiles.yml — dbt connection profile for resibuilt_rcz
+# Place this file at: C:\Users\BAPS\.dbt\profiles.yml
+#
+# Fill in your Snowflake credentials below.
+# The metadata and RCZ databases/schemas are created by setup/create_mock_source_tables.sql
+# and macros/setup_metadata_schema.sql before running dbt.
+#
+# Multiple targets (dev/prod) are supported — set default target per environment.
+
+resibuilt_rcz:
+  target: dev
+  outputs:
+
+    dev:
+      type: snowflake
+      account: "PJB62614"   # bare account locator — try this first; if 404 use ORGNAME-ACCOUNTNAME format
+      user: "FELICITY12"
+      password: "Felicity!121104"                         # or use authenticator: externalbrowser
+      role: SYSADMIN                                      # Role with access to RZ_MOCK, IH_METADATA, IH_RCZ
+      database: IH_RCZ                                    # dbt's default write database
+      schema: RCZ_RESIBUILT                               # dbt's default write schema
+      warehouse: "COMPUTE_WH"                       # e.g. COMPUTE_WH
+      threads: 4
+      client_session_keep_alive: false
+      query_tag: dbt_resibuilt_poc
+
+    prod:
+      type: snowflake
+      account: "<YOUR_ACCOUNT>.snowflakecomputing.com"
+      user: "<YOUR_PROD_SERVICE_ACCOUNT>"
+      private_key_path: "<PATH_TO_PRIVATE_KEY>"           # Use key-pair auth in prod
+      role: SYSADMIN
+      database: IH_RCZ
+      schema: RCZ_RESIBUILT
+      warehouse: "<YOUR_PROD_WAREHOUSE>"
+      threads: 8
+      client_session_keep_alive: false
+      query_tag: dbt_resibuilt_prod
